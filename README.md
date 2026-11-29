@@ -14,7 +14,7 @@ Research and thinking about human–computer interaction, information visualisat
 <a href="https://syuze.songhai.site"><img src="assets/apps/syuze-a4905d4d.svg" width="32" height="32" alt="syuze 叙仄" title="syuze 叙仄" /></a>&nbsp;
   <a href="https://news-metro.songhai.site"><img src="assets/apps/news-metro-35641723.svg" width="32" height="32" alt="News Metro" title="News Metro" /></a>&nbsp;
   <a href="https://narrative-graph.songhai.site"><img src="assets/apps/ttng-039e1cd4.svg" width="32" height="32" alt="ttng" title="ttng" /></a>&nbsp;
-  <a href="https://visdelta.songhai.site"><img src="assets/apps/visdelta-ba7a9dea.svg" width="32" height="32" alt="VisDelta" title="VisDelta" /></a>&nbsp;
+  <a href="https://visdelta.songhai.site"><img src="assets/apps/visdelta-93146a51.svg" width="32" height="32" alt="VisDelta" title="VisDelta" /></a>&nbsp;
   <a href="https://cytocausal.songhai.site"><img src="assets/apps/cytocausal-31f25ddd.svg" width="32" height="32" alt="cytocausal" title="cytocausal" /></a>&nbsp;
   <a href="https://aethel.songhai.site"><img src="assets/apps/aethel-7dd263ea.svg" width="32" height="32" alt="Aethel" title="Aethel" /></a>
 </p>
