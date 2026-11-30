@@ -432,10 +432,44 @@ def fetch_repo_icon(client, owner, repo, repos_by_name, override):
 
 # --- Rendering ---
 
-def _render_icon_entry(item, src, dark_src=None, href=None):
+def shorten_description(text, max_len=130):
+    cleaned = re.sub(r':[a-z0-9_+-]+:', '', text or '')
+    cleaned = ' '.join(cleaned.split()).strip()
+    if not cleaned:
+        return ''
+    if len(cleaned) > max_len:
+        match = re.search(r'(?<!\b[A-Z])[.!?](?:\s|$)', cleaned)
+        if match and match.end() >= 25:
+            cleaned = cleaned[:match.end()].strip()
+    if cleaned and cleaned[-1] not in '.!?。！？':
+        cleaned += '.'
+    return cleaned
+
+
+def resolve_live_url(repo, override):
+    if repo.get('fork'):
+        return None
+    candidate = (
+        override.get('live_url')
+        or override.get('href')
+        or (repo.get('homepage') or '').strip()
+    )
+    if not candidate:
+        return None
+    repo_url = (repo.get('html_url') or '').rstrip('/')
+    if candidate.rstrip('/') == repo_url:
+        return None
+    return candidate
+
+
+def _render_icon_entry(item, src, dark_src=None, href=None, size=32, align=None):
     alt = html.escape(item['name'], quote=True)
     title = html.escape(item['title'], quote=True)
-    img = f'<img src="{html.escape(src, quote=True)}" width="32" height="32" alt="{alt}" title="{title}" />'
+    align_attr = f' align="{align}"' if align else ''
+    img = (
+        f'<img src="{html.escape(src, quote=True)}" width="{size}" height="{size}"'
+        f'{align_attr} alt="{alt}" title="{title}" />'
+    )
     if dark_src:
         item_id = html.escape(item['id'], quote=True)
         inner = (
@@ -485,33 +519,46 @@ def render_footer_html(series_name, icon_items, text_items, owner, hub_repo):
     return '\n'.join(lines) + '\n'
 
 
-def render_profile_block(series_name, icon_items, text_items):
-    start = f'<!-- series-profile:{series_name}:start -->'
-    end = f'<!-- series-profile:{series_name}:end -->'
-    lines = [start, '<p align="left">']
-    rendered = [
-        _render_icon_entry(
+def _format_profile_row(item, include_icon=True):
+    repo_url = item.get('repo_url', item['href'])
+    parts = []
+    if include_icon and item.get('app_path'):
+        icon_html = _render_icon_entry(
             item,
             item['app_path'],
             item.get('dark_app_path'),
-            href=item.get('repo_url', item['href']),
+            href=repo_url,
+            size=20,
+            align='absmiddle',
         )
-        for item in icon_items
-    ]
-    for idx, entry in enumerate(rendered):
-        prefix = '' if idx == 0 else '  '
-        suffix = '&nbsp;' if idx < len(rendered) - 1 else ''
-        lines.append(f'{prefix}{entry}{suffix}')
-    lines.append('</p>')
+        parts.append(f'{icon_html}&nbsp;')
+    if repo_url:
+        parts.append(f'**[{item["name"]}]({repo_url})**')
+    else:
+        parts.append(f'**{item["name"]}**')
+    line = ' '.join(parts)
+    if item.get('description'):
+        line += f' — {item["description"]}'
+    links = []
+    if item.get('live_url'):
+        links.append(f'[Live]({item["live_url"]})')
+    for extra in item.get('extra_links') or []:
+        links.append(f'[{extra["label"]}]({extra["url"]})')
+    if links:
+        line += ' · ' + ' · '.join(links)
+    return f'- {line}'
+
+
+def render_profile_block(series_name, icon_items, text_items):
+    start = f'<!-- series-profile:{series_name}:start -->'
+    end = f'<!-- series-profile:{series_name}:end -->'
+    lines = [start]
+    for item in icon_items:
+        lines.append(_format_profile_row(item, include_icon=True))
     if SERIES[series_name]['profile_text_links'] and text_items:
-        md_links = [
-            f'[{item["name"]}]({item["href"]})'
-            for item in text_items
-            if item['href']
-        ]
-        if md_links:
-            lines.append('')
-            lines.append(' · '.join(md_links))
+        for item in text_items:
+            if item.get('repo_url') or item.get('href'):
+                lines.append(_format_profile_row(item, include_icon=False))
     lines.append(end)
     return '\n'.join(lines)
 
@@ -576,6 +623,12 @@ def build_series_data(client, owner, repos, overrides):
             default_title = f'{name} · {badge}' if badge and not name.endswith(badge) else name
             title = override.get('title', default_title)
 
+            description = shorten_description(
+                override.get('description', repo.get('description') or '')
+            )
+            live_url = resolve_live_url(repo, override)
+            extra_links = override.get('extra_links') or []
+
             light_bytes, dark_bytes, mode = fetched_icons.get(repo['name'], (None, None, None))
             if light_bytes and not repo.get('fork') and 'series-text' not in topics:
                 app_path, content = render_tile(item_id, parse_svg(light_bytes), mode, badge=badge)
@@ -600,8 +653,11 @@ def build_series_data(client, owner, repos, overrides):
                         'repo': repo['name'],
                         'name': name,
                         'title': title,
+                        'description': description,
                         'href': resolve_href(repo, cfg, override, is_text_only=False),
                         'repo_url': repo['html_url'],
+                        'live_url': live_url,
+                        'extra_links': extra_links,
                         'app_path': app_path,
                         'alias': alias,
                         'dark_app_path': dark_app_path,
@@ -617,7 +673,11 @@ def build_series_data(client, owner, repos, overrides):
                             'repo': repo['name'],
                             'name': name,
                             'title': title,
+                            'description': description,
                             'href': href,
+                            'repo_url': repo['html_url'],
+                            'live_url': live_url,
+                            'extra_links': extra_links,
                         }
                     )
         series_items[series_name] = (icon_items, text_items)

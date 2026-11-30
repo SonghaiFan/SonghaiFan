@@ -197,7 +197,10 @@ class SyncSeriesTests(unittest.TestCase):
         block = sync.render_profile_block(
             'franklin',
             [{'id': 'leftopen', 'name': 'LeftOpen', 'title': 'LeftOpen',
+              'description': 'Native macOS menu bar app for localhost ports.',
               'href': 'https://github.com/SonghaiFan/leftopen',
+              'repo_url': 'https://github.com/SonghaiFan/leftopen',
+              'live_url': 'https://leftopen.songhai.site/',
               'app_path': 'assets/apps/leftopen-12345678.svg'}],
             [{'id': 'rea', 'name': 'REA', 'title': 'REA', 'href': 'https://github.com/SonghaiFan/rea'}],
         )
@@ -207,6 +210,7 @@ class SyncSeriesTests(unittest.TestCase):
         # Franklin profile_text_links is False, so fork link is omitted from Profile README
         self.assertNotIn('[REA]', first)
         self.assertIn('assets/apps/leftopen-12345678.svg', first)
+        self.assertIn('**[LeftOpen](https://github.com/SonghaiFan/leftopen)** — Native macOS menu bar app for localhost ports. · [Live](https://leftopen.songhai.site/)', first)
 
     def test_push_skips_forks_and_commits_once_per_changed_repo(self):
         client = FakeClient({
