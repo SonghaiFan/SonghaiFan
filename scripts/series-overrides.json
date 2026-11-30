@@ -1,0 +1,81 @@
+{
+  "narrative-graph": {
+    "id": "ttng",
+    "name": "ttng",
+    "icon_path": ".github/brand/series/ttng.svg"
+  },
+  "cytocausal": {
+    "name": "cytocausal"
+  },
+  "syuze": {
+    "name": "syuze 叙仄",
+    "href": "https://syuze.songhai.site"
+  },
+  "visdelta": {
+    "name": "VisDelta"
+  },
+  "news-metro": {
+    "href": "https://news-metro.songhai.site"
+  },
+  "her-os": {
+    "name": "her-os",
+    "icon_repo": "leftopen",
+    "icon_path": ".github/brand/series/her-os.svg"
+  },
+  "leftopen": {
+    "name": "LeftOpen"
+  },
+  "aboard": {
+    "icon_repo": "leftopen",
+    "icon_path": ".github/brand/series/aboard.svg",
+    "mode": "board"
+  },
+  "roc-ui": {
+    "id": "roc",
+    "name": "ROC",
+    "icon_path": ".github/brand/series/roc.svg"
+  },
+  "structured-text": {
+    "title": "Structured Text · local package"
+  },
+  "rea": {
+    "name": "REA"
+  },
+  "frankie-dictionary": {
+    "name": "Blue Dictionary"
+  },
+  "frankie-mbti": {
+    "name": "Frankie MBTI"
+  },
+  "frankie-owspace-api": {
+    "name": "OWSPACE Archive",
+    "title": "OWSPACE Archive · API",
+    "alias": "frankie-owspace-api-badge",
+    "mode": "series",
+    "badge": "API"
+  },
+  "frankie-poker": {
+    "mode": "poker"
+  },
+  "frankie-werewolf": {
+    "name": "Werewolf Local"
+  },
+  "frankie-generative-art": {
+    "name": "Frankie Generative Art Gallery",
+    "dark_icon": true
+  },
+  "frankie-list": {
+    "name": "Frank’s Life List",
+    "mode": "list"
+  },
+  "frankie-tarot-api": {
+    "name": "Frankie Tarot API",
+    "title": "Frankie Tarot · API",
+    "icon_repo": "frankie-tarot",
+    "icon_path": ".github/brand/icon-light.svg",
+    "badge": "API"
+  },
+  "frankie-goal": {
+    "dark_icon": true
+  }
+}

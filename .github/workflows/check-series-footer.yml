@@ -5,7 +5,10 @@ on:
       - .github/actions/series-footer/**
       - scripts/pages_footer.py
       - scripts/apply-series-footer.py
+      - scripts/sync-series.py
+      - scripts/series-overrides.json
       - .github/workflows/sync-series-footer.yml
+      - .github/workflows/sync-series.yml
       - tests/**
       - assets/footers/**
       - .github/workflows/check-series-footer.yml
@@ -14,7 +17,10 @@ on:
       - .github/actions/series-footer/**
       - scripts/pages_footer.py
       - scripts/apply-series-footer.py
+      - scripts/sync-series.py
+      - scripts/series-overrides.json
       - .github/workflows/sync-series-footer.yml
+      - .github/workflows/sync-series.yml
       - tests/**
       - assets/footers/**
 permissions:
