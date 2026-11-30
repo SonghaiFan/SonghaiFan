@@ -2,8 +2,8 @@
 """Zero-config hub sync for Frank, Franklin, and Frankie series (stdlib only).
 
 Discovers repositories by GitHub topic (`frank-series`, `franklin-series`,
-`frankie-series`), fetches brand SVGs directly via the GitHub API (including
-private repositories), renders `assets/apps/`, `assets/series/`,
+`frankie-series`), fetches public brand SVGs directly via the GitHub API,
+renders `assets/apps/`, `assets/series/`,
 `assets/footers/*.html`, and Profile `README.md`, then pushes updated banners
 to every non-fork series repository in a single atomic commit per repository.
 """
@@ -63,6 +63,13 @@ def _load_apply_footer():
     return module.apply
 
 
+class GitHubAPIError(RuntimeError):
+    def __init__(self, method, path, status, body, headers):
+        super().__init__(f'GitHub API {method} {path} failed ({status}): {body}')
+        self.status = status
+        self.headers = headers
+
+
 class GitHubClient:
     """Minimal GitHub REST client using stdlib only."""
 
@@ -96,7 +103,7 @@ class GitHubClient:
                 if err.code in {500, 502, 503, 504} and attempt < 2:
                     time.sleep(2 ** attempt)
                     continue
-                raise RuntimeError(f'GitHub API {method} {path} failed ({err.code}): {body}') from err
+                raise GitHubAPIError(method, path, err.code, body, err.headers) from err
 
     def list_repos(self, owner):
         """List all public & private repos owned by `owner`.
@@ -114,8 +121,8 @@ class GitHubClient:
                 if len(batch) < 100:
                     break
                 page += 1
-        except RuntimeError as err:
-            if '(403)' not in str(err) and '(404)' not in str(err):
+        except GitHubAPIError as err:
+            if err.status not in (403, 404):
                 raise
             repos = []
             page = 1
@@ -354,7 +361,8 @@ def discover_series(repos, overrides):
         if not matched:
             continue
         if len(matched) > 1:
-            raise ValueError(f"Repository {repo['name']} matches multiple series topics: {matched}")
+            label = repo['name'] if repo.get('private') is False else '[private repository]'
+            raise ValueError(f'Repository {label} matches multiple series topics: {matched}')
         grouped[matched[0]].append(repo)
 
     for series_name in grouped:
@@ -396,7 +404,9 @@ def fetch_repo_icon(client, owner, repo, repos_by_name, override):
     if override.get('icon_path') or override.get('icon_repo'):
         src_repo_name = override.get('icon_repo', repo_name)
         src_repo = repos_by_name.get(src_repo_name)
-        src_branch = src_repo['default_branch'] if src_repo else 'main'
+        if src_repo is None:
+            return None, None, None
+        src_branch = src_repo['default_branch']
         src_path = override.get('icon_path', '.github/brand/icon-light.svg')
         light_bytes = client.get_file(owner, src_repo_name, src_path, src_branch)
         if not light_bytes:
@@ -519,7 +529,7 @@ def render_footer_html(series_name, icon_items, text_items, owner, hub_repo):
     return '\n'.join(lines) + '\n'
 
 
-def _format_profile_row(item, include_icon=True):
+def _format_profile_row(item, include_icon=True, indent=''):
     repo_url = item.get('repo_url', item['href'])
     parts = []
     if include_icon and item.get('app_path'):
@@ -539,26 +549,32 @@ def _format_profile_row(item, include_icon=True):
     line = ' '.join(parts)
     if item.get('description'):
         line += f' — {item["description"]}'
-    links = []
-    if item.get('live_url'):
-        links.append(f'[Live]({item["live_url"]})')
-    for extra in item.get('extra_links') or []:
-        links.append(f'[{extra["label"]}]({extra["url"]})')
-    if links:
-        line += ' · ' + ' · '.join(links)
-    return f'- {line}'
+    return f'{indent}- {line}'
 
 
 def render_profile_block(series_name, icon_items, text_items):
     start = f'<!-- series-profile:{series_name}:start -->'
     end = f'<!-- series-profile:{series_name}:end -->'
+    children_by_parent = {}
+    top_text_items = []
+    if SERIES[series_name]['profile_text_links'] and text_items:
+        parent_repos = {item.get('repo') for item in icon_items if item.get('repo')}
+        for item in text_items:
+            if not (item.get('repo_url') or item.get('href')):
+                continue
+            parent = item.get('parent')
+            if parent and parent in parent_repos:
+                children_by_parent.setdefault(parent, []).append(item)
+            else:
+                top_text_items.append(item)
+
     lines = [start]
     for item in icon_items:
         lines.append(_format_profile_row(item, include_icon=True))
-    if SERIES[series_name]['profile_text_links'] and text_items:
-        for item in text_items:
-            if item.get('repo_url') or item.get('href'):
-                lines.append(_format_profile_row(item, include_icon=False))
+        for child in children_by_parent.get(item.get('repo'), []):
+            lines.append(_format_profile_row(child, include_icon=False, indent='  '))
+    for item in top_text_items:
+        lines.append(_format_profile_row(item, include_icon=False))
     lines.append(end)
     return '\n'.join(lines)
 
@@ -576,19 +592,16 @@ def update_profile_readme(readme_text, series_name, block):
 
 def build_series_data(client, owner, repos, overrides):
     grouped = discover_series(repos, overrides)
-    repos_by_name = {r['name']: r for r in repos}
+    public_repos = {r['name']: r for r in repos if r.get('private') is False}
 
-    # Safety guard: refuse to wipe a series if discovery returns nothing
-    missing = [name for name, items in grouped.items() if not items]
-    if missing:
-        raise RuntimeError(
-            f'Discovered 0 repositories for series {missing}. '
-            'Add the corresponding *-series GitHub topics before running sync.'
-        )
+    if not repos:
+        raise RuntimeError('No owner repositories were visible to the sync token.')
 
     icon_jobs = []
     for series_name, series_repos in grouped.items():
         for repo in series_repos:
+            if repo['name'] not in public_repos:
+                continue
             topics = set(repo.get('topics') or [])
             if 'series-footer-only' in topics or 'series-text' in topics or repo.get('fork'):
                 continue
@@ -597,7 +610,7 @@ def build_series_data(client, owner, repos, overrides):
 
     def _fetch(job):
         series_name, repo, override = job
-        return repo['name'], fetch_repo_icon(client, owner, repo, repos_by_name, override)
+        return repo['name'], fetch_repo_icon(client, owner, repo, public_repos, override)
 
     fetched_icons = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
@@ -613,6 +626,8 @@ def build_series_data(client, owner, repos, overrides):
         icon_items = []
         text_items = []
         for repo in series_repos:
+            if repo['name'] not in public_repos:
+                continue
             topics = set(repo.get('topics') or [])
             if 'series-footer-only' in topics:
                 continue
@@ -678,6 +693,7 @@ def build_series_data(client, owner, repos, overrides):
                             'repo_url': repo['html_url'],
                             'live_url': live_url,
                             'extra_links': extra_links,
+                            'parent': override.get('parent'),
                         }
                     )
         series_items[series_name] = (icon_items, text_items)
@@ -771,6 +787,8 @@ def push_repos(client, owner, repos, overrides, dry_run=False):
                 continue
             repo_name = repo['name']
             branch = repo['default_branch']
+            public = repo.get('private') is False
+            label = f'{repo_name}@{branch}' if public else '[private repository]'
             try:
                 root_entries = {e['name'] for e in client.list_dir(owner, repo_name, '', branch)}
                 changes = {}
@@ -799,15 +817,17 @@ def push_repos(client, owner, repos, overrides, dry_run=False):
                 updated_count += 1
                 file_list = ', '.join(sorted(changes))
                 if dry_run:
-                    print(f'[dry-run] Would push {series_name}/{repo_name}@{branch}: {file_list}')
+                    print(f'[dry-run] Would push {series_name}/{label}: {file_list}')
                 else:
                     sha = client.commit_files(
                         owner, repo_name, branch, changes, 'docs: sync shared series footer'
                     )
-                    print(f'Pushed {series_name}/{repo_name}@{branch} ({sha[:7]}): {file_list}')
+                    revision = f' ({sha[:7]})' if public else ''
+                    print(f'Pushed {series_name}/{label}{revision}: {file_list}')
             except Exception as err:
-                failures.append((repo_name, str(err)))
-                print(f'ERROR syncing {repo_name}: {err}', file=sys.stderr)
+                failures.append(label)
+                status = f' (HTTP {err.status})' if isinstance(err, GitHubAPIError) else ''
+                print(f'ERROR syncing {label}{status}', file=sys.stderr)
 
     print(f'Repo push summary: {updated_count} repo(s) {"would update" if dry_run else "updated"}, {len(failures)} error(s).')
     if failures:
@@ -835,12 +855,15 @@ def main():
     overrides = json.loads(overrides_path.read_text(encoding='utf-8')) if overrides_path.exists() else {}
 
     client = GitHubClient(token)
-    repos = client.list_repos(args.owner)
-
-    if args.sync_hub:
-        sync_hub(client, args.owner, args.hub_repo, repos, overrides, dry_run=args.dry_run)
-    if args.push_repos:
-        push_repos(client, args.owner, repos, overrides, dry_run=args.dry_run)
+    try:
+        repos = client.list_repos(args.owner)
+        if args.sync_hub:
+            sync_hub(client, args.owner, args.hub_repo, repos, overrides, dry_run=args.dry_run)
+        if args.push_repos:
+            push_repos(client, args.owner, repos, overrides, dry_run=args.dry_run)
+    except Exception as err:
+        status = f' (HTTP {err.status})' if isinstance(err, GitHubAPIError) else ''
+        raise SystemExit(f'Series sync failed{status}.') from None
 
 
 if __name__ == '__main__':
