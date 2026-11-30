@@ -181,6 +181,11 @@ class SyncSeriesTests(unittest.TestCase):
     def test_untagged_repo_never_enters_series_outputs_or_push_targets(self):
         repos = self._sample_repos()
         untagged = next(repo for repo in repos if repo['name'] == 'frankie-play')
+        # Keep the series non-empty so the empty-series guard stays out of the way.
+        repos.append({
+            **untagged, 'name': 'frankie-kept', 'homepage': '',
+            'html_url': 'https://github.com/SonghaiFan/frankie-kept', 'topics': ['frankie-series'],
+        })
         untagged['topics'] = ['series-badge-api']
         untagged['homepage'] = 'https://untagged.example.com'
         client = FakeClient({
@@ -193,7 +198,7 @@ class SyncSeriesTests(unittest.TestCase):
         grouped, items, app_files, series_files = sync.build_series_data(
             client, 'SonghaiFan', repos, overrides
         )
-        self.assertEqual(grouped['frankie'], [])
+        self.assertEqual([repo['name'] for repo in grouped['frankie']], ['frankie-kept'])
         rendered = [str(app_files), str(series_files)]
         for series, (icons, links) in items.items():
             self.assertNotIn(untagged, grouped[series])
@@ -207,6 +212,11 @@ class SyncSeriesTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             sync.push_repos(client, 'SonghaiFan', repos, overrides)
         self.assertEqual([commit[0] for commit in client.commits], ['frank-old'])
+
+    def test_sync_refuses_to_empty_a_series(self):
+        repos = [repo for repo in self._sample_repos() if repo['name'] != 'frankie-play']
+        with self.assertRaisesRegex(RuntimeError, 'frankie'):
+            sync.build_series_data(FakeClient({}), 'SonghaiFan', repos, {})
 
     def test_private_series_repo_identity_stays_out_of_hub_and_sync_logs(self):
         repos = self._sample_repos()

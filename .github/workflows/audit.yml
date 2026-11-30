@@ -1,0 +1,69 @@
+name: Repository audit
+on:
+  schedule:
+    - cron: '47 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: repository-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check GitHub App secrets
+        id: creds
+        env:
+          APP_ID: ${{ secrets.SERIES_APP_ID }}
+          APP_KEY: ${{ secrets.SERIES_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$APP_ID" ] || [ -z "$APP_KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping repository audit until the series GitHub App secrets are configured."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.creds.outputs.configured == 'true'
+        with:
+          persist-credentials: false
+      - name: Mint GitHub App installation token
+        if: steps.creds.outputs.configured == 'true'
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.SERIES_APP_ID }}
+          private-key: ${{ secrets.SERIES_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+      - uses: actions/setup-python@v7
+        if: steps.creds.outputs.configured == 'true'
+        with:
+          python-version: '3.12'
+      - name: Run public-safe audit
+        if: steps.creds.outputs.configured == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: python3 scripts/audit.py --public-safe --output-dir "$RUNNER_TEMP/repository-audit"
+      - name: Update the audit issue
+        if: steps.creds.outputs.configured == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/issues"
+          report="$RUNNER_TEMP/repository-audit/audit.md"
+          issue=$(gh api --paginate "$endpoint?state=all&per_page=100" \
+            --jq '.[] | select(.title == "Repository audit" and .pull_request == null and .user.login == "github-actions[bot]") | .number' \
+            | tail -n 1)
+          if [ -n "$issue" ]; then
+            gh api --method PATCH "$endpoint/$issue" --field "body=@$report" --silent
+          else
+            gh api --method POST "$endpoint" --raw-field 'title=Repository audit' \
+              --field "body=@$report" --silent
+          fi

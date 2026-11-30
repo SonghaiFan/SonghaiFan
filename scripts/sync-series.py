@@ -594,8 +594,16 @@ def build_series_data(client, owner, repos, overrides):
     grouped = discover_series(repos, overrides)
     public_repos = {r['name']: r for r in repos if r.get('private') is False}
 
-    if not repos:
-        raise RuntimeError('No owner repositories were visible to the sync token.')
+    # Safety guard: refuse to wipe a series if discovery returns nothing
+    missing = [
+        name for name, items in grouped.items()
+        if not any(repo['name'] in public_repos for repo in items)
+    ]
+    if missing:
+        raise RuntimeError(
+            f'Discovered 0 public repositories for series {missing}. '
+            'Add the corresponding *-series GitHub topics before running sync.'
+        )
 
     icon_jobs = []
     for series_name, series_repos in grouped.items():
@@ -826,8 +834,10 @@ def push_repos(client, owner, repos, overrides, dry_run=False):
                     print(f'Pushed {series_name}/{label}{revision}: {file_list}')
             except Exception as err:
                 failures.append(label)
+                # Error text can name the repository, so it is shown for public ones only.
                 status = f' (HTTP {err.status})' if isinstance(err, GitHubAPIError) else ''
-                print(f'ERROR syncing {label}{status}', file=sys.stderr)
+                detail = f': {err}' if public else status
+                print(f'ERROR syncing {label}{detail}', file=sys.stderr)
 
     print(f'Repo push summary: {updated_count} repo(s) {"would update" if dry_run else "updated"}, {len(failures)} error(s).')
     if failures:
@@ -861,9 +871,12 @@ def main():
             sync_hub(client, args.owner, args.hub_repo, repos, overrides, dry_run=args.dry_run)
         if args.push_repos:
             push_repos(client, args.owner, repos, overrides, dry_run=args.dry_run)
-    except Exception as err:
-        status = f' (HTTP {err.status})' if isinstance(err, GitHubAPIError) else ''
-        raise SystemExit(f'Series sync failed{status}.') from None
+    except GitHubAPIError as err:
+        # The API path and response body may name a private repository.
+        raise SystemExit(f'Series sync failed (HTTP {err.status}).') from None
+    except (RuntimeError, ValueError) as err:
+        # Raised by this script about public repositories only.
+        raise SystemExit(f'Series sync failed: {err}') from None
 
 
 if __name__ == '__main__':
