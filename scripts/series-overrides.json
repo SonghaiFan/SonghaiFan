@@ -36,7 +36,8 @@
     "icon_path": ".github/brand/series/roc.svg"
   },
   "structured-text": {
-    "title": "Structured Text · local package"
+    "title": "Structured Text",
+    "href": "https://structured-text.vercel.app/"
   },
   "rea": {
     "name": "REA"
@@ -77,5 +78,8 @@
   },
   "frankie-goal": {
     "dark_icon": true
+  },
+  "tasty-text": {
+    "href": "https://songhaifan.github.io/tasty-text/"
   }
 }
