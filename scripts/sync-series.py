@@ -19,6 +19,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -82,16 +83,20 @@ class GitHubClient:
         if payload is not None:
             data = json.dumps(payload).encode('utf-8')
             headers['Content-Type'] = 'application/json'
-        req = urllib.request.Request(url, data=data, headers=headers, method=method)
-        try:
-            with urllib.request.urlopen(req, timeout=45) as resp:
-                raw = resp.read()
-                return json.loads(raw.decode('utf-8')) if raw else None
-        except urllib.error.HTTPError as err:
-            if allow_404 and err.code == 404:
-                return None
-            body = err.read().decode('utf-8', errors='replace')
-            raise RuntimeError(f'GitHub API {method} {path} failed ({err.code}): {body}') from err
+        for attempt in range(3):
+            req = urllib.request.Request(url, data=data, headers=headers, method=method)
+            try:
+                with urllib.request.urlopen(req, timeout=45) as resp:
+                    raw = resp.read()
+                    return json.loads(raw.decode('utf-8')) if raw else None
+            except urllib.error.HTTPError as err:
+                if allow_404 and err.code == 404:
+                    return None
+                body = err.read().decode('utf-8', errors='replace')
+                if err.code in {500, 502, 503, 504} and attempt < 2:
+                    time.sleep(2 ** attempt)
+                    continue
+                raise RuntimeError(f'GitHub API {method} {path} failed ({err.code}): {body}') from err
 
     def list_repos(self, owner):
         """List all public & private repos owned by `owner`.
