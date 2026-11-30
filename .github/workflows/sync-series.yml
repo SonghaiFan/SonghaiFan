@@ -63,8 +63,8 @@ jobs:
           git diff --check
           git add README.md assets/apps assets/series assets/footers
           if git diff --cached --quiet; then exit 0; fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config user.name 'Songhai'
+          git config user.email '95398822+SonghaiFan@users.noreply.github.com'
           git commit -m 'docs: sync series icons, footers, and profile'
           git push
       - name: Push updated footers to series repositories

@@ -11,6 +11,7 @@ import argparse
 import base64
 import concurrent.futures
 import copy
+from datetime import datetime, timezone
 import hashlib
 import html
 import importlib.util
@@ -52,6 +53,8 @@ SERIES = {
 
 README_CANDIDATES = ('README.md', 'README.zh-CN.md', 'README_zh.md')
 RAW_SERIES_BASE = 'https://raw.githubusercontent.com/{owner}/{hub}/main/assets/series'
+DEFAULT_COMMIT_NAME = 'Songhai'
+DEFAULT_COMMIT_EMAIL = '95398822+SonghaiFan@users.noreply.github.com'
 
 
 def _load_apply_footer():
@@ -184,10 +187,21 @@ class GitHubClient:
             f'/repos/{owner}/{repo}/git/trees',
             {'base_tree': base_tree_sha, 'tree': tree_entries},
         )
+        identity = {
+            'name': os.environ.get('SERIES_COMMIT_NAME', DEFAULT_COMMIT_NAME),
+            'email': os.environ.get('SERIES_COMMIT_EMAIL', DEFAULT_COMMIT_EMAIL),
+            'date': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        }
         new_commit = self.request(
             'POST',
             f'/repos/{owner}/{repo}/git/commits',
-            {'message': message, 'tree': new_tree['sha'], 'parents': [head_sha]},
+            {
+                'message': message,
+                'tree': new_tree['sha'],
+                'parents': [head_sha],
+                'author': identity,
+                'committer': identity,
+            },
         )
         self.request(
             'PATCH',

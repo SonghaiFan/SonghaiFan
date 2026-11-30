@@ -309,6 +309,33 @@ class SyncSeriesTests(unittest.TestCase):
         self.assertIn('tool-skill', pushed)
         self.assertIn('<!-- series-footer:start -->', pushed['tool-skill']['README.md'])
 
+    def test_commit_files_sets_explicit_owner_author_and_committer(self):
+        client = sync.GitHubClient('fake-token')
+        calls = []
+
+        def fake_request(method, path, payload=None, allow_404=False):
+            calls.append((method, path, payload))
+            if path.endswith('/git/ref/heads/main'):
+                return {'object': {'sha': 'head123'}}
+            if path.endswith('/git/commits/head123'):
+                return {'tree': {'sha': 'tree123'}}
+            if path.endswith('/git/blobs'):
+                return {'sha': 'blob123'}
+            if path.endswith('/git/trees'):
+                return {'sha': 'newtree123'}
+            if path.endswith('/git/commits'):
+                return {'sha': 'newcommit123'}
+            return {}
+
+        client.request = fake_request
+        sha = client.commit_files('SonghaiFan', 'example', 'main', {'README.md': 'hi'}, 'docs: sync')
+        self.assertEqual(sha, 'newcommit123')
+        commit_payload = next(p for m, path, p in calls if m == 'POST' and path.endswith('/git/commits'))
+        self.assertEqual(commit_payload['author']['name'], sync.DEFAULT_COMMIT_NAME)
+        self.assertEqual(commit_payload['author']['email'], sync.DEFAULT_COMMIT_EMAIL)
+        self.assertEqual(commit_payload['committer']['name'], sync.DEFAULT_COMMIT_NAME)
+        self.assertEqual(commit_payload['committer']['email'], sync.DEFAULT_COMMIT_EMAIL)
+
 
 if __name__ == '__main__':
     unittest.main()

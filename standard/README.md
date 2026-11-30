@@ -4,7 +4,7 @@
 
 审核覆盖 SonghaiFan 名下所有未归档的仓库。每个仓库只能有一个分类。同一仓库添加多个分类 topic 或多个系列 topic，均视为违规。未分类的仓库应补上 topic 或移到 Frankfsh。
 
-- **系列（`*-series`）**：必需公开、非 fork、有描述，默认分支为 `main`。须有 `README.md`、`README.zh-CN.md` 和 LICENSE 文件，英文 README 须含系列页脚起止标记。至少有一个由 `pull_request` 或 `push` 触发的测试或构建工作流，且各符合条件的 CI 在默认分支上的最近一次已完成运行不得失败。Pages 部署和页脚同步不算 CI。须启用 Secret scanning、Push protection 和 Dependabot alerts。
+- **系列（`*-series`）**：必需公开、非 fork、有描述，默认分支为 `main`。须有单一 `README.md` 和 LICENSE 文件，不再拆分 `README.zh-CN.md` / `README_zh.md`；`README.md` 须含系列页脚起止标记。双语项目在同一份 `README.md` 内采用“英文段落 + 空一行中文段落”逐段对照；仅面向中文用户的应用（如 `frankie-dictionary`、`frankie-owspace-api`、`frankie-werewolf`）只保留中文 `README.md`；主页仓库 `SonghaiFan/SonghaiFan` 的 `README.md` 保持纯英文。至少有一个由 `pull_request` 或 `push` 触发的测试或构建工作流，且各符合条件的 CI 在默认分支上的最近一次已完成运行不得失败。Pages 部署和页脚同步不算 CI。须启用 Secret scanning、Push protection 和 Dependabot alerts。
 - **系列建议项**：使用统一图标 `.github/brand/icon.svg`。使用 GitHub Pages 时设置仓库主页链接。在英文 README 末尾加右对齐签名。开启合并后删除分支，关闭 Wiki 和 Projects。建议项缺失记为警告，图标迁移期间也适用。
 - **基础设施（`songhai-infra`）**：必需有描述。公开仓库还须启用上述三项安全设置。此主页仓库自动归入基础设施。
 - **例外（`songhai-exception`）**：用于无法转移的仓库，例如私有 fork。只检查上述三项安全设置，未启用时记为警告。
@@ -15,7 +15,7 @@
 
 1. 带图标的标题
 2. 一句话简介
-3. 链接行，含语言切换
+3. 链接行（单一 README，不再单独放语言切换文件链接）
 4. 一张真实截图
 5. 项目功能
 6. 本地运行

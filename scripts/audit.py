@@ -33,7 +33,7 @@ RULES = {
     'not_fork': 'Independent repository',
     'main': 'Default branch is main',
     'readme': 'README.md',
-    'readme_zh': 'README.zh-CN.md',
+    'single_readme': 'Single README.md without split README.zh-CN.md / README_zh.md',
     'license': 'LICENSE file',
     'footer': 'Series footer markers',
     'ci_workflow': 'Push or pull request test/build workflow',
@@ -270,7 +270,7 @@ def series_checks(client, endpoint, repo, details):
         'not_fork': bool_field(repo, 'fork', False),
         'main': branch == 'main' if branch else None,
         'readme': 'README.md' in entries if entries is not None else None,
-        'readme_zh': 'README.zh-CN.md' in entries if entries is not None else None,
+        'single_readme': not any(path in entries for path in ('README.zh-CN.md', 'README_zh.md')) if entries is not None else None,
         'license': any(path in entries for path in ('LICENSE', 'LICENSE.md', 'LICENSE.txt')) if entries is not None else None,
         'footer': (
             all(readme.count(marker) == 1 for marker in markers) and readme.index(markers[0]) < readme.index(markers[1])

@@ -74,12 +74,12 @@ class AuditTests(unittest.TestCase):
                     'secret_scanning_push_protection': {'status': 'disabled'},
                 },
             },
-            EXAMPLE + TREE: tree('README.md', 'LICENSE', '.github/workflows/ci.yml'),
+            EXAMPLE + TREE: tree('README.md', 'README.zh-CN.md', 'LICENSE', '.github/workflows/ci.yml'),
             EXAMPLE + '/git/blobs/file0': blob(
                 '# Example\n\n<!-- series-footer:start -->\n<!-- series-footer:end -->\n'
                 '<p align="right">Signature</p>\n'
             ),
-            EXAMPLE + '/git/blobs/file2': blob('on: [push, pull_request]\njobs:\n  ci:\n    steps:\n      - run: npm test'),
+            EXAMPLE + '/git/blobs/file3': blob('on: [push, pull_request]\njobs:\n  ci:\n    steps:\n      - run: npm test'),
             EXAMPLE + RUN: {'workflow_runs': [{'conclusion': 'failure'}]},
             EXAMPLE + '/vulnerability-alerts': None,
         })
@@ -107,7 +107,7 @@ class AuditTests(unittest.TestCase):
         for rule in ('public', 'not_fork', 'description', 'main', 'readme', 'license', 'footer',
                      'ci_workflow', 'secret_scanning', 'dependabot_alerts'):
             self.assertEqual(checks[rule], {'level': 'required', 'status': 'pass'}, rule)
-        for rule in ('readme_zh', 'ci_run', 'secret_scanning_push_protection'):
+        for rule in ('single_readme', 'ci_run', 'secret_scanning_push_protection'):
             self.assertEqual(checks[rule], {'level': 'required', 'status': 'fail'}, rule)
         for rule in ('brand_icon', 'pages_website', 'delete_branch', 'wiki_disabled', 'projects_disabled'):
             self.assertEqual(checks[rule], {'level': 'recommended', 'status': 'warning'}, rule)
@@ -147,7 +147,7 @@ class AuditTests(unittest.TestCase):
         rows = {row['name']: row['checks'] for row in audit.audit(client)}
         self.assertNotIn('archived-example', rows)
         checks = rows['audit-example']
-        for rule in ('readme', 'readme_zh', 'footer', 'ci_workflow', 'ci_run', 'secret_scanning',
+        for rule in ('readme', 'single_readme', 'footer', 'ci_workflow', 'ci_run', 'secret_scanning',
                      'secret_scanning_push_protection', 'dependabot_alerts', 'brand_icon', 'delete_branch'):
             self.assertEqual(checks[rule]['status'], 'unknown', rule)
         self.assertEqual(rows['infra-example'], {
