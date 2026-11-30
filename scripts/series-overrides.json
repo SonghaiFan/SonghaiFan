@@ -80,6 +80,12 @@
     "dark_icon": true
   },
   "tasty-text": {
-    "href": "https://songhaifan.github.io/tasty-text/"
+    "href": "https://songhaifan.github.io/tasty-text/",
+    "extra_links": [
+      {
+        "label": "Playground",
+        "url": "https://visually-enriched-text-playground.vercel.app/"
+      }
+    ]
   }
 }
