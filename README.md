@@ -14,9 +14,9 @@ Research and thinking about human–computer interaction, information visualisat
 <p align="left">
 <a href="https://github.com/SonghaiFan/narrative-graph"><img src="assets/apps/ttng-039e1cd4.svg" width="32" height="32" alt="ttng" title="ttng" /></a>&nbsp;
   <a href="https://github.com/SonghaiFan/cytocausal"><img src="assets/apps/cytocausal-31f25ddd.svg" width="32" height="32" alt="cytocausal" title="cytocausal" /></a>&nbsp;
-  <a href="https://github.com/SonghaiFan/syuze"><img src="assets/apps/syuze-a4905d4d.svg" width="32" height="32" alt="syuze 叙仄" title="syuze 叙仄" /></a>&nbsp;
   <a href="https://github.com/SonghaiFan/aethel"><img src="assets/apps/aethel-7dd263ea.svg" width="32" height="32" alt="Aethel" title="Aethel" /></a>&nbsp;
   <a href="https://github.com/SonghaiFan/visdelta"><img src="assets/apps/visdelta-93146a51.svg" width="32" height="32" alt="VisDelta" title="VisDelta" /></a>&nbsp;
+  <a href="https://github.com/SonghaiFan/syuze"><img src="assets/apps/syuze-a4905d4d.svg" width="32" height="32" alt="syuze 叙仄" title="syuze 叙仄" /></a>&nbsp;
   <a href="https://github.com/SonghaiFan/news-metro"><img src="assets/apps/news-metro-35641723.svg" width="32" height="32" alt="News Metro" title="News Metro" /></a>
 </p>
 
@@ -34,8 +34,8 @@ Open-source tools for building, understanding, and working with software.
   <a href="https://github.com/SonghaiFan/token-flow"><img src="assets/apps/token-flow-6a007719.svg" width="32" height="32" alt="Token Flow" title="Token Flow" /></a>&nbsp;
   <a href="https://github.com/SonghaiFan/aboard"><img src="assets/apps/aboard-5b71dec3.svg" width="32" height="32" alt="Aboard" title="Aboard" /></a>&nbsp;
   <a href="https://github.com/SonghaiFan/roc-ui"><img src="assets/apps/roc-b9e03bd9.svg" width="32" height="32" alt="ROC" title="ROC" /></a>&nbsp;
-  <a href="https://github.com/SonghaiFan/tasty-text"><img src="assets/apps/tasty-text-7bda8b4f.svg" width="32" height="32" alt="Tasty Text" title="Tasty Text" /></a>&nbsp;
-  <a href="https://github.com/SonghaiFan/structured-text"><img src="assets/apps/structured-text-d64229f7.svg" width="32" height="32" alt="Structured Text" title="Structured Text · local package" /></a>
+  <a href="https://github.com/SonghaiFan/structured-text"><img src="assets/apps/structured-text-d64229f7.svg" width="32" height="32" alt="Structured Text" title="Structured Text · local package" /></a>&nbsp;
+  <a href="https://github.com/SonghaiFan/tasty-text"><img src="assets/apps/tasty-text-7bda8b4f.svg" width="32" height="32" alt="Tasty Text" title="Tasty Text" /></a>
 </p>
 <!-- series-profile:franklin:end -->
 
