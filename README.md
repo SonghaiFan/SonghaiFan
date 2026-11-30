@@ -23,6 +23,11 @@ Research and thinking about human–computer interaction, information visualisat
 [Access](https://github.com/SonghaiFan/access) · [Perspectiva](https://github.com/SonghaiFan/perspectiva)
 <!-- series-profile:frank:end -->
 
+| Project | Source | Live site |
+| --- | --- | --- |
+| syuze 叙仄 | [GitHub](https://github.com/SonghaiFan/syuze) | [Open](https://syuze.songhai.site) |
+| News Metro | [GitHub](https://github.com/SonghaiFan/news-metro) | [Open](https://news-metro.songhai.site) |
+
 ## Franklin Tools
 
 Open-source tools for building, understanding, and working with software.
@@ -34,10 +39,15 @@ Open-source tools for building, understanding, and working with software.
   <a href="https://github.com/SonghaiFan/token-flow"><img src="assets/apps/token-flow-6a007719.svg" width="32" height="32" alt="Token Flow" title="Token Flow" /></a>&nbsp;
   <a href="https://github.com/SonghaiFan/aboard"><img src="assets/apps/aboard-5b71dec3.svg" width="32" height="32" alt="Aboard" title="Aboard" /></a>&nbsp;
   <a href="https://github.com/SonghaiFan/roc-ui"><img src="assets/apps/roc-b9e03bd9.svg" width="32" height="32" alt="ROC" title="ROC" /></a>&nbsp;
-  <a href="https://github.com/SonghaiFan/structured-text"><img src="assets/apps/structured-text-d64229f7.svg" width="32" height="32" alt="Structured Text" title="Structured Text · local package" /></a>&nbsp;
+  <a href="https://github.com/SonghaiFan/structured-text"><img src="assets/apps/structured-text-d64229f7.svg" width="32" height="32" alt="Structured Text" title="Structured Text" /></a>&nbsp;
   <a href="https://github.com/SonghaiFan/tasty-text"><img src="assets/apps/tasty-text-7bda8b4f.svg" width="32" height="32" alt="Tasty Text" title="Tasty Text" /></a>
 </p>
 <!-- series-profile:franklin:end -->
+
+| Project | Source | Live site |
+| --- | --- | --- |
+| Structured Text | [GitHub](https://github.com/SonghaiFan/structured-text) | [Open](https://structured-text.vercel.app/) |
+| Tasty Text | [GitHub](https://github.com/SonghaiFan/tasty-text) | [Open](https://songhaifan.github.io/tasty-text/) · [Playground](https://visually-enriched-text-playground.vercel.app/) |
 
 ## Frankie Play
 

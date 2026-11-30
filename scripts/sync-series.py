@@ -666,6 +666,9 @@ def sync_hub(client, owner, hub_repo, repos, overrides, dry_run=False):
     series_dir.mkdir(parents=True, exist_ok=True)
     for rel_path, content in all_series_files.items():
         (ROOT / rel_path).write_text(content, encoding='utf-8')
+    for old in series_dir.glob('*.svg'):
+        if old.relative_to(ROOT).as_posix() not in all_series_files:
+            old.unlink()
 
     for path, content in footer_outputs.items():
         path.parent.mkdir(parents=True, exist_ok=True)
