@@ -7,6 +7,12 @@
   "cytocausal": {
     "name": "cytocausal"
   },
+  "access": {
+    "parent": "cytocausal"
+  },
+  "perspectiva": {
+    "parent": "cytocausal"
+  },
   "syuze": {
     "name": "syuze 叙仄",
     "href": "https://syuze.songhai.site"
@@ -38,9 +44,6 @@
   "structured-text": {
     "title": "Structured Text",
     "href": "https://structured-text.vercel.app/"
-  },
-  "rea": {
-    "name": "REA"
   },
   "frankie-dictionary": {
     "name": "Blue Dictionary"
@@ -80,12 +83,6 @@
     "dark_icon": true
   },
   "tasty-text": {
-    "href": "https://songhaifan.github.io/tasty-text/",
-    "extra_links": [
-      {
-        "label": "Playground",
-        "url": "https://visually-enriched-text-playground.vercel.app/"
-      }
-    ]
+    "href": "https://songhaifan.github.io/tasty-text/"
   }
 }

@@ -1,4 +1,6 @@
+from contextlib import redirect_stderr, redirect_stdout
 import importlib.util
+import io
 from pathlib import Path
 import unittest
 
@@ -85,7 +87,7 @@ class SyncSeriesTests(unittest.TestCase):
                 'name': 'tool-old',
                 'created_at': '2026-01-01T00:00:00Z',
                 'default_branch': 'main',
-                'private': True,
+                'private': False,
                 'fork': False,
                 'archived': False,
                 'homepage': 'https://songhaifan.github.io/tool-old/',
@@ -153,8 +155,8 @@ class SyncSeriesTests(unittest.TestCase):
         # Chronological ordering for franklin: tool-old (Jan) before tool-new (Jun)
         franklin_icons, franklin_texts = items['franklin']
         self.assertEqual([i['repo'] for i in franklin_icons], ['tool-old', 'tool-new'])
-        # Private repo gets no link; public franklin repo gets GitHub repo URL
-        self.assertIsNone(franklin_icons[0]['href'])
+        # Franklin repositories use their GitHub repo URLs.
+        self.assertEqual(franklin_icons[0]['href'], 'https://github.com/SonghaiFan/tool-old')
         self.assertEqual(franklin_icons[1]['href'], 'https://github.com/SonghaiFan/tool-new')
         # Dark variant auto-detected for .github/brand/icon.svg + icon-dark.svg
         self.assertEqual(franklin_icons[1]['dark_alias'], 'tool-new-dark')
@@ -175,6 +177,57 @@ class SyncSeriesTests(unittest.TestCase):
         self.assertEqual(series_files['assets/series/tool-old.svg'].count('rx="56"'), 1)
         self.assertIn('rx="56"', series_files['assets/series/tool-new.svg'])
         self.assertTrue(any(p.startswith('assets/apps/tool-new-dark-') for p in app_files))
+
+    def test_untagged_repo_never_enters_series_outputs_or_push_targets(self):
+        repos = self._sample_repos()
+        untagged = next(repo for repo in repos if repo['name'] == 'frankie-play')
+        untagged['topics'] = ['series-badge-api']
+        untagged['homepage'] = 'https://untagged.example.com'
+        client = FakeClient({
+            (untagged['name'], '.github/brand/icon.svg'): RAW_SYMBOL_SVG,
+            (untagged['name'], 'README.md'): b'# Untagged example\n',
+            ('frank-old', '.github/brand/icon.svg'): RAW_SYMBOL_SVG,
+            ('frank-old', 'README.md'): b'# Tagged example\n',
+        })
+        overrides = {untagged['name']: {'id': 'untagged-tile', 'name': 'Untagged Example'}}
+        grouped, items, app_files, series_files = sync.build_series_data(
+            client, 'SonghaiFan', repos, overrides
+        )
+        self.assertEqual(grouped['frankie'], [])
+        rendered = [str(app_files), str(series_files)]
+        for series, (icons, links) in items.items():
+            self.assertNotIn(untagged, grouped[series])
+            rendered.append(sync.render_profile_block(series, icons, links))
+            rendered.append(sync.render_footer_html(series, icons, links, 'SonghaiFan', 'SonghaiFan'))
+        self.assertTrue(app_files)
+        self.assertTrue(series_files)
+        for marker in (untagged['name'], untagged['homepage'], 'Untagged Example', 'untagged-tile'):
+            self.assertNotIn(marker, '\n'.join(rendered))
+
+        with redirect_stdout(io.StringIO()):
+            sync.push_repos(client, 'SonghaiFan', repos, overrides)
+        self.assertEqual([commit[0] for commit in client.commits], ['frank-old'])
+
+    def test_private_series_repo_identity_stays_out_of_hub_and_sync_logs(self):
+        repos = self._sample_repos()
+        private = next(repo for repo in repos if repo['name'] == 'tool-old')
+        private['private'] = True
+        client = FakeClient({
+            (private['name'], '.github/brand/icon.svg'): RAW_SYMBOL_SVG,
+            (private['name'], 'README.md'): b'# Example\n',
+        })
+        _, items, app_files, series_files = sync.build_series_data(client, 'SonghaiFan', repos, {})
+        for output in (items, app_files, series_files):
+            self.assertNotIn(private['name'], str(output))
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            sync.push_repos(client, 'SonghaiFan', repos, {}, dry_run=True)
+            with self.assertRaises(SystemExit):
+                client.commit_files = lambda *_: self.fail(f'Error containing {private["name"]}')
+                sync.push_repos(client, 'SonghaiFan', repos, {})
+        self.assertIn('[private repository]', stdout.getvalue())
+        self.assertIn('[private repository]', stderr.getvalue())
+        self.assertNotIn(private['name'], stdout.getvalue() + stderr.getvalue())
 
     def test_rendered_footer_works_with_pages_footer_renderer(self):
         client = FakeClient({
@@ -202,15 +255,32 @@ class SyncSeriesTests(unittest.TestCase):
               'repo_url': 'https://github.com/SonghaiFan/leftopen',
               'live_url': 'https://leftopen.songhai.site/',
               'app_path': 'assets/apps/leftopen-12345678.svg'}],
-            [{'id': 'rea', 'name': 'REA', 'title': 'REA', 'href': 'https://github.com/SonghaiFan/rea'}],
+            [{'id': 'tool-fork', 'name': 'Tool Fork', 'title': 'Tool Fork',
+              'href': 'https://github.com/SonghaiFan/tool-fork'}],
         )
         first = sync.update_profile_readme(readme, 'franklin', block)
         second = sync.update_profile_readme(first, 'franklin', block)
         self.assertEqual(first, second)
         # Franklin profile_text_links is False, so fork link is omitted from Profile README
-        self.assertNotIn('[REA]', first)
+        self.assertNotIn('[Tool Fork]', first)
         self.assertIn('assets/apps/leftopen-12345678.svg', first)
-        self.assertIn('**[LeftOpen](https://github.com/SonghaiFan/leftopen)** — Native macOS menu bar app for localhost ports. · [Live](https://leftopen.songhai.site/)', first)
+        self.assertIn('**[LeftOpen](https://github.com/SonghaiFan/leftopen)** — Native macOS menu bar app for localhost ports.', first)
+        self.assertNotIn('[Live]', first)
+
+        # Nested child items render indented under their parent repo
+        frank_block = sync.render_profile_block(
+            'frank',
+            [{'id': 'cytocausal', 'repo': 'cytocausal', 'name': 'cytocausal', 'title': 'cytocausal',
+              'description': 'Causal graph interface.', 'href': 'https://cytocausal.songhai.site',
+              'repo_url': 'https://github.com/SonghaiFan/cytocausal',
+              'live_url': 'https://cytocausal.songhai.site',
+              'app_path': 'assets/apps/cytocausal-12345678.svg'}],
+            [{'id': 'access', 'repo': 'access', 'name': 'Access', 'title': 'Access',
+              'description': 'ACCESS benchmark explorer.', 'href': 'https://github.com/SonghaiFan/access',
+              'repo_url': 'https://github.com/SonghaiFan/access',
+              'live_url': 'https://access.songhai.site', 'parent': 'cytocausal'}],
+        )
+        self.assertIn('\n  - **[Access](https://github.com/SonghaiFan/access)**', frank_block)
 
     def test_push_skips_forks_and_commits_once_per_changed_repo(self):
         client = FakeClient({
