@@ -14,14 +14,10 @@
     "parent": "cytocausal"
   },
   "syuze": {
-    "name": "syuze",
-    "href": "https://syuze.songhai.site"
+    "name": "syuze"
   },
   "visdelta": {
     "name": "VisDelta"
-  },
-  "news-metro": {
-    "href": "https://news-metro.songhai.site"
   },
   "her-os": {
     "name": "her-os",
@@ -42,8 +38,7 @@
     "icon_path": ".github/brand/series/roc.svg"
   },
   "structured-text": {
-    "title": "Structured Text",
-    "href": "https://structured-text.vercel.app/"
+    "title": "Structured Text"
   },
   "frankie-dictionary": {
     "name": "Blue Dictionary"
@@ -81,8 +76,5 @@
   },
   "frankie-goal": {
     "dark_icon": true
-  },
-  "tasty-text": {
-    "href": "https://songhaifan.github.io/tasty-text/"
   }
 }

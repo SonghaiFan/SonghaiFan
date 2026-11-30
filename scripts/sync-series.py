@@ -33,7 +33,7 @@ SERIES = {
     'frank': {
         'topic': 'frank-series',
         'label': 'Frank series',
-        'link_preference': 'homepage',
+        'link_preference': 'repo',
         'profile_text_links': True,
     },
     'franklin': {
@@ -45,7 +45,7 @@ SERIES = {
     'frankie': {
         'topic': 'frankie-series',
         'label': 'Frankie series',
-        'link_preference': 'homepage',
+        'link_preference': 'repo',
         'profile_text_links': False,
     },
 }
