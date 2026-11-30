@@ -11,19 +11,23 @@
 
 自动审核依赖 GitHub App 能读取所有仓库。无法验证的项目记为 `unknown`。公开审核只发布私有仓库按分类和规则汇总的计数。系列同步按 GitHub topic 识别 Frank、Franklin 和 Frankie 的成员：只有检测到系列 topic 的公开仓库才会收录进 Profile README 和系列页脚，其他仓库一律不收录。新项目先在 Frankfsh 创建，通过对应分类的审核后再移到主账号。
 
-## 系列 README 顺序
+## README 与 GitHub Pages 职责边界
 
-1. 带图标的标题
-2. 一句话简介
-3. 链接行（单一 README，不再单独放语言切换文件链接）
-4. 一张真实截图
-5. 项目功能
-6. 本地运行
-7. 开始前须知
-8. 开发
-9. License
-10. 系列页脚
-11. 签名
+- **README（面向开发者 Developer）**：聚焦于让开发者快速理解技术架构、在本地跑通与调试，以及顺利 Fork 和提交 PR。不写冗长的终端用户操作手册或产品营销长文，用户向介绍统一引流至官网或 GitHub Pages。
+- **GitHub Pages（面向用户 User）**：聚焦于产品故事、功能演示、真实截图与用户使用指南，避免出现 `git clone`、`npm ci`、`.env`、目录结构、贡献流程等开发向内容，仅在页脚保留低调的 GitHub 源码入口。（面向开发者的开源库 / API 除外：其 Pages 讲集成与效果演示，README 仍聚焦仓库本身的开发与贡献。）
+
+## 系列 README 顺序（面向开发者）
+
+1. 带图标的标题 + 一句话技术定位
+2. 精简链接行（Website / App · Issues · 如有 Docs；不再单独放语言切换文件链接）
+3. 一张精简预览图（快速建立视觉上下文；无 UI 的 CLI / Skill 可省略）
+4. Quick Start / 本地运行（前置环境、安装、环境变量、启动命令）
+5. Architecture & Structure / 技术栈与目录结构（核心技术栈 + 关键目录入口）
+6. Development & Testing / 开发与测试（`lint` / `typecheck` / `test` / `build` 命令）
+7. Contributing / 参与贡献（Fork → 分支 → 本地校验 → PR 流程）
+8. License / 许可证
+9. 系列页脚（`<!-- series-footer:start/end -->`）
+10. 右对齐签名
 
 ## 维护周期
 
