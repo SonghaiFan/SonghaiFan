@@ -336,6 +336,43 @@ class SyncSeriesTests(unittest.TestCase):
         self.assertEqual(commit_payload['committer']['name'], sync.DEFAULT_COMMIT_NAME)
         self.assertEqual(commit_payload['committer']['email'], sync.DEFAULT_COMMIT_EMAIL)
 
+    def test_prerendered_icon_composer_png_pairs_take_precedence_and_render_picture(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            pre_dir = Path(tmp)
+            light_png = b'\x89PNG\r\n\x1a\nLIGHT'
+            dark_png = b'\x89PNG\r\n\x1a\nDARK'
+            (pre_dir / 'frankie-play-light.png').write_bytes(light_png)
+            (pre_dir / 'frankie-play-dark.png').write_bytes(dark_png)
+
+            client = FakeClient({
+                ('frank-old', '.github/brand/icon.svg'): FRAMED_TILE_SVG,
+                ('tool-old', '.github/brand/icon.svg'): FRAMED_TILE_SVG,
+            })
+            overrides = {'frankie-play': {'alias': 'frankie-play-badge'}}
+            _, items, app_files, series_files = sync.build_series_data(
+                client, 'SonghaiFan', self._sample_repos(), overrides, prerendered_dir=pre_dir
+            )
+            frankie_icons, _ = items['frankie']
+            self.assertEqual(len(frankie_icons), 1)
+            item = frankie_icons[0]
+            self.assertEqual(item['ext'], 'png')
+            self.assertEqual(item['alias'], 'frankie-play-badge')
+            self.assertEqual(item['dark_alias'], 'frankie-play-badge-dark')
+            self.assertEqual(series_files['assets/series/frankie-play-badge.png'], light_png)
+            self.assertEqual(series_files['assets/series/frankie-play-badge-dark.png'], dark_png)
+            self.assertTrue(item['app_path'].endswith('.png'))
+            self.assertTrue(item['dark_app_path'].endswith('.png'))
+            self.assertEqual(app_files[item['app_path']], light_png)
+            self.assertEqual(app_files[item['dark_app_path']], dark_png)
+
+            footer = sync.render_footer_html('frankie', *items['frankie'], 'SonghaiFan', 'SonghaiFan')
+            self.assertIn('<picture data-monochrome="frankie-play">', footer)
+            self.assertIn('assets/series/frankie-play-badge-dark.png', footer)
+            self.assertIn('assets/series/frankie-play-badge.png', footer)
+            rendered_page = pages.render('<html><body><nav id="series-footer">old</nav></body></html>', footer, 'frankie')
+            self.assertEqual(pages.icons(rendered_page), pages.icons(footer, template=True))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -53,6 +53,7 @@ SERIES = {
 
 README_CANDIDATES = ('README.md', 'README.zh-CN.md', 'README_zh.md')
 RAW_SERIES_BASE = 'https://raw.githubusercontent.com/{owner}/{hub}/main/assets/series'
+PRERENDERED_DIR = ROOT / 'assets/icon-composer/rendered'
 DEFAULT_COMMIT_NAME = 'Songhai'
 DEFAULT_COMMIT_EMAIL = '95398822+SonghaiFan@users.noreply.github.com'
 
@@ -516,8 +517,9 @@ def render_footer_html(series_name, icon_items, text_items, owner, hub_repo):
         lines.append('<p align="center">')
         rendered = []
         for item in icon_items:
-            src = f'{raw_base}/{item["alias"]}.svg'
-            dark_src = f'{raw_base}/{item["dark_alias"]}.svg' if item.get('dark_alias') else None
+            ext = item.get('ext', 'svg')
+            src = f'{raw_base}/{item["alias"]}.{ext}'
+            dark_src = f'{raw_base}/{item["dark_alias"]}.{ext}' if item.get('dark_alias') else None
             rendered.append(_render_icon_entry(item, src, dark_src, href=item['href']))
         for idx, entry in enumerate(rendered):
             prefix = '' if idx == 0 else '  '
@@ -604,7 +606,19 @@ def update_profile_readme(readme_text, series_name, block):
 
 # --- Hub sync & child repo push ---
 
-def build_series_data(client, owner, repos, overrides):
+def load_prerendered_icon(prerendered_dir, item_id):
+    """Return (light_png_bytes, dark_png_bytes_or_none) if a pre-rendered Icon Composer PNG exists."""
+    if not prerendered_dir:
+        return None, None
+    light_path = prerendered_dir / f'{item_id}-light.png'
+    if not light_path.is_file():
+        return None, None
+    dark_path = prerendered_dir / f'{item_id}-dark.png'
+    dark_bytes = dark_path.read_bytes() if dark_path.is_file() else None
+    return light_path.read_bytes(), dark_bytes
+
+
+def build_series_data(client, owner, repos, overrides, prerendered_dir=PRERENDERED_DIR):
     grouped = discover_series(repos, overrides)
     public_repos = {r['name']: r for r in repos if r.get('private') is False}
 
@@ -619,6 +633,7 @@ def build_series_data(client, owner, repos, overrides):
             'Add the corresponding *-series GitHub topics before running sync.'
         )
 
+    prerendered_icons = {}
     icon_jobs = []
     for series_name, series_repos in grouped.items():
         for repo in series_repos:
@@ -628,7 +643,12 @@ def build_series_data(client, owner, repos, overrides):
             if 'series-footer-only' in topics or 'series-text' in topics or repo.get('fork'):
                 continue
             override = overrides.get(repo['name'], {})
-            icon_jobs.append((series_name, repo, override))
+            item_id = override.get('id', repo['name'])
+            pre_light, pre_dark = load_prerendered_icon(prerendered_dir, item_id)
+            if pre_light is not None:
+                prerendered_icons[repo['name']] = (pre_light, pre_dark)
+            else:
+                icon_jobs.append((series_name, repo, override))
 
     def _fetch(job):
         series_name, repo, override = job
@@ -666,8 +686,43 @@ def build_series_data(client, owner, repos, overrides):
             live_url = resolve_live_url(repo, override)
             extra_links = override.get('extra_links') or []
 
+            pre_light, pre_dark = prerendered_icons.get(repo['name'], (None, None))
             light_bytes, dark_bytes, mode = fetched_icons.get(repo['name'], (None, None, None))
-            if light_bytes and not repo.get('fork') and 'series-text' not in topics:
+            if pre_light is not None and not repo.get('fork') and 'series-text' not in topics:
+                alias = override.get('alias', item_id)
+                digest = hashlib.sha256(pre_light).hexdigest()[:8]
+                app_path = f'assets/apps/{item_id}-{digest}.png'
+                all_app_files[app_path] = pre_light
+                all_series_files[f'assets/series/{alias}.png'] = pre_light
+
+                dark_app_path = None
+                dark_alias = None
+                if pre_dark is not None:
+                    dark_digest = hashlib.sha256(pre_dark).hexdigest()[:8]
+                    dark_app_path = f'assets/apps/{item_id}-dark-{dark_digest}.png'
+                    dark_alias = f'{alias}-dark'
+                    all_app_files[dark_app_path] = pre_dark
+                    all_series_files[f'assets/series/{dark_alias}.png'] = pre_dark
+
+                icon_items.append(
+                    {
+                        'id': item_id,
+                        'repo': repo['name'],
+                        'name': name,
+                        'title': title,
+                        'description': description,
+                        'href': resolve_href(repo, cfg, override, is_text_only=False),
+                        'repo_url': repo['html_url'],
+                        'live_url': live_url,
+                        'extra_links': extra_links,
+                        'app_path': app_path,
+                        'alias': alias,
+                        'dark_app_path': dark_app_path,
+                        'dark_alias': dark_alias,
+                        'ext': 'png',
+                    }
+                )
+            elif light_bytes and not repo.get('fork') and 'series-text' not in topics:
                 app_path, content = render_tile(item_id, parse_svg(light_bytes), mode, badge=badge)
                 alias = override.get('alias', item_id)
                 all_app_files[app_path] = content
@@ -699,6 +754,7 @@ def build_series_data(client, owner, repos, overrides):
                         'alias': alias,
                         'dark_app_path': dark_app_path,
                         'dark_alias': dark_alias,
+                        'ext': 'svg',
                     }
                 )
             else:
@@ -757,21 +813,30 @@ def sync_hub(client, owner, hub_repo, repos, overrides, dry_run=False):
         print(f'  README.md: {"CHANGED" if readme_after != readme_before else "unchanged"}')
         return grouped
 
+    def _write_asset(rel_path, content):
+        target = ROOT / rel_path
+        if isinstance(content, bytes):
+            target.write_bytes(content)
+        else:
+            target.write_text(content, encoding='utf-8')
+
     apps_dir = ROOT / 'assets/apps'
     apps_dir.mkdir(parents=True, exist_ok=True)
     for rel_path, content in all_app_files.items():
-        (ROOT / rel_path).write_text(content, encoding='utf-8')
-    for old in apps_dir.glob('*.svg'):
-        if old.relative_to(ROOT).as_posix() not in all_app_files:
-            old.unlink()
+        _write_asset(rel_path, content)
+    for pattern in ('*.svg', '*.png'):
+        for old in apps_dir.glob(pattern):
+            if old.relative_to(ROOT).as_posix() not in all_app_files:
+                old.unlink()
 
     series_dir = ROOT / 'assets/series'
     series_dir.mkdir(parents=True, exist_ok=True)
     for rel_path, content in all_series_files.items():
-        (ROOT / rel_path).write_text(content, encoding='utf-8')
-    for old in series_dir.glob('*.svg'):
-        if old.relative_to(ROOT).as_posix() not in all_series_files:
-            old.unlink()
+        _write_asset(rel_path, content)
+    for pattern in ('*.svg', '*.png'):
+        for old in series_dir.glob(pattern):
+            if old.relative_to(ROOT).as_posix() not in all_series_files:
+                old.unlink()
 
     for path, content in footer_outputs.items():
         path.parent.mkdir(parents=True, exist_ok=True)

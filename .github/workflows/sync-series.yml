@@ -16,6 +16,7 @@ on:
       - scripts/series-overrides.json
       - scripts/apply-series-footer.py
       - scripts/pages_footer.py
+      - assets/icon-composer/rendered/**
       - .github/workflows/sync-series.yml
 permissions:
   contents: write
