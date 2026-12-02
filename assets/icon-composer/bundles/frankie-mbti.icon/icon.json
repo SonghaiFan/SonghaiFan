@@ -1,9 +1,7 @@
 {
   "fill-specializations": [
     {
-      "value": {
-        "automatic-gradient": "extended-srgb:0.94902,0.95686,0.97255,1.00000"
-      }
+      "value": "system-light"
     },
     {
       "appearance": "dark",
@@ -58,7 +56,7 @@
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.36
+        "opacity": 0.5
       },
       "specular": true
     }

@@ -258,7 +258,7 @@ def write_icon_bundle(spec: dict) -> Path:
         'groups': [
             {
                 'layers': layers,
-                'shadow': {'kind': 'neutral', 'opacity': spec.get('shadow', 0.36)},
+                'shadow': {'kind': 'neutral', 'opacity': spec.get('shadow', 0.5)},
                 'specular': True,
             }
         ],
@@ -272,7 +272,7 @@ def write_icon_bundle(spec: dict) -> Path:
 
 
 def generate_bundles(frankie_root: Path) -> list[Path]:
-    light_neutral = {'automatic-gradient': srgb(242, 244, 248)}
+    light_neutral = 'system-light'
     dark_system = 'system-dark'
     tarot_svg = extract_tarot_svg(frankie_root)
 
@@ -283,7 +283,7 @@ def generate_bundles(frankie_root: Path) -> list[Path]:
             'fill_dark': dark_system,
             'svg_light': extract_dictionary_svg(frankie_root, dark=False),
             'svg_dark': extract_dictionary_svg(frankie_root, dark=True),
-            'scale': 0.74, 'dy': -14, 'glass': False, 'shadow': 0.42,
+            'scale': 0.74, 'dy': -14, 'glass': False,
         },
         {
             'id': 'frankie-mbti',
@@ -355,7 +355,7 @@ def generate_bundles(frankie_root: Path) -> list[Path]:
             'fill_dark': dark_system,
             'svg_light': extract_genart_svg(frankie_root, '#18181B'),
             'svg_dark': extract_genart_svg(frankie_root, '#E5E7EB'),
-            'scale': 0.62, 'glass': False, 'shadow': 0.25,
+            'scale': 0.62, 'glass': False,
         },
         {
             'id': 'frankie-brain',
