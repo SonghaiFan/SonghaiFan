@@ -72,8 +72,7 @@
   "frankie-tarot-api": {
     "name": "Frankie Tarot API",
     "title": "Frankie Tarot · API",
-    "icon_repo": "frankie-tarot",
-    "icon_path": ".github/brand/icon-light.svg",
+    "icon_path": "examples/web/.github/brand/icon-light.svg",
     "badge": "API"
   },
   "frankie-goal": {
