@@ -404,7 +404,8 @@ def extract_cards_svg(frankie_root: Path, dark: bool) -> str:
 
 
 def extract_tarot_svg(frankie_root: Path) -> str:
-    s = strip_ns((frankie_root / 'frankie-tarot/.github/brand/icon-light.svg').read_text(encoding='utf-8'))
+    source = frankie_root / 'frankie-tarot-api/examples/web/.github/brand/icon-light.svg'
+    s = strip_ns(source.read_text(encoding='utf-8'))
     m = re.search(r'<svg viewBox="28 34 300 477"[^>]*>(.*)</svg>\s*</svg>\s*</svg>', s, re.S)
     assert m
     return wrap_svg(m.group(1), viewbox='-60.5 34 477 477')
