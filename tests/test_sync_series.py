@@ -292,6 +292,23 @@ class SyncSeriesTests(unittest.TestCase):
         )
         self.assertIn('\n  - **[Access](https://github.com/SonghaiFan/access)**', frank_block)
 
+    def test_case_studies_are_profile_links_only(self):
+        case_studies = [
+            {'id': repo, 'repo': repo, 'name': repo.title(),
+             'href': f'https://github.com/SonghaiFan/{repo}', 'parent': 'cytocausal',
+             'show_in_footer': False}
+            for repo in ('access', 'perspectiva')
+        ]
+        cytocausal = {'id': 'cytocausal', 'repo': 'cytocausal', 'name': 'cytocausal',
+                      'title': 'cytocausal', 'alias': 'cytocausal',
+                      'href': 'https://github.com/SonghaiFan/cytocausal'}
+        profile = sync.render_profile_block('frank', [cytocausal], case_studies)
+        footer = sync.render_footer_html('frank', [cytocausal], case_studies, 'SonghaiFan', 'SonghaiFan')
+        self.assertIn(cytocausal['href'], footer)
+        for item in case_studies:
+            self.assertIn(f'\n  - **[{item["name"]}]({item["href"]})**', profile)
+            self.assertNotIn(item['href'], footer)
+
     def test_push_skips_forks_and_commits_once_per_changed_repo(self):
         client = FakeClient({
             ('tool-new', 'README.md'): b'# Tool New\n\nHello.\n',

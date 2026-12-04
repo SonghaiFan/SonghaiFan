@@ -531,7 +531,7 @@ def render_footer_html(series_name, icon_items, text_items, owner, hub_repo):
         links = [
             f'<a href="{html.escape(item["href"], quote=True)}">{html.escape(item["name"])}</a>'
             for item in text_items
-            if item['href']
+            if item['href'] and item.get('show_in_footer', True)
         ]
         if links:
             lines.append(f'<p align="center">{" · ".join(links)}</p>')
@@ -772,6 +772,7 @@ def build_series_data(client, owner, repos, overrides, prerendered_dir=PRERENDER
                             'live_url': live_url,
                             'extra_links': extra_links,
                             'parent': override.get('parent'),
+                            'show_in_footer': override.get('show_in_footer', True),
                         }
                     )
         series_items[series_name] = (icon_items, text_items)

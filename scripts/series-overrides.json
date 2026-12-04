@@ -8,10 +8,12 @@
     "name": "cytocausal"
   },
   "access": {
-    "parent": "cytocausal"
+    "parent": "cytocausal",
+    "show_in_footer": false
   },
   "perspectiva": {
-    "parent": "cytocausal"
+    "parent": "cytocausal",
+    "show_in_footer": false
   },
   "syuze": {
     "name": "syuze"
