@@ -9,7 +9,7 @@
 - **基础设施（`songhai-infra`）**：必需有描述。公开仓库还须启用上述三项安全设置。此主页仓库自动归入基础设施。
 - **例外（`songhai-exception`）**：用于无法转移的仓库，例如私有 fork。只检查上述三项安全设置，未启用时记为警告。
 
-自动审核依赖 GitHub App 能读取所有仓库。无法验证的项目记为 `unknown`。公开审核只发布私有仓库按分类和规则汇总的计数。系列同步按 GitHub topic 识别 Frank、Franklin 和 Frankie 的成员：只有检测到系列 topic 的公开仓库才会收录进 Profile README 和系列页脚，其他仓库一律不收录。新项目先在 Frankfsh 创建，通过对应分类的审核后再移到主账号。
+自动审核依赖 GitHub App 能读取所有仓库。无法验证的项目记为 `unknown`。公开审核只发布私有仓库按分类和规则汇总的计数。系列同步按 GitHub topic 识别 Frank、Franklin 和 Frankie 的成员：只有检测到系列 topic 的公开仓库才会收录进 Profile README 和系列页脚，其他仓库一律不收录。新项目可直接在 SonghaiFan 创建，按所属分类完成发布前检查。
 
 ## README 与 GitHub Pages 职责边界
 
