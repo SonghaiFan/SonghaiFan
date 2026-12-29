@@ -1,18 +1,22 @@
 {
   "fill-specializations": [
     {
-      "value": "system-light"
+      "value": {
+        "automatic-gradient": "extended-srgb:0.02353,0.28627,0.70588,1.00000"
+      }
     },
     {
       "appearance": "dark",
-      "value": "system-dark"
+      "value": {
+        "automatic-gradient": "extended-srgb:0.05882,0.23529,0.56863,1.00000"
+      }
     }
   ],
   "groups": [
     {
       "layers": [
         {
-          "glass": true,
+          "glass": false,
           "image-name": "mark-light.svg",
           "name": "mark-light",
           "hidden-specializations": [
@@ -25,7 +29,7 @@
             }
           ],
           "position": {
-            "scale": 0.72,
+            "scale": 1.0,
             "translation-in-points": [
               0,
               0
@@ -33,7 +37,7 @@
           }
         },
         {
-          "glass": true,
+          "glass": false,
           "image-name": "mark-dark.svg",
           "name": "mark-dark",
           "hidden-specializations": [
@@ -46,7 +50,7 @@
             }
           ],
           "position": {
-            "scale": 0.72,
+            "scale": 1.0,
             "translation-in-points": [
               0,
               0
@@ -56,7 +60,7 @@
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.5
+        "opacity": 0.12
       },
       "specular": true
     }

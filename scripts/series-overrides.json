@@ -27,7 +27,8 @@
     "icon_path": ".github/brand/series/her-os.svg"
   },
   "ai-off-day": {
-    "name": "AI off day"
+    "name": "AI off day",
+    "description": "AI is off duty. Take the human lane. A macOS menu bar app for scheduled breaks from AI."
   },
   "leftopen": {
     "name": "LeftOpen"

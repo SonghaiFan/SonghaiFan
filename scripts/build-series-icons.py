@@ -228,13 +228,17 @@ def build_franklin_specs(dev_root: Path) -> list[dict]:
     layers = franklin / 'ai-off-day/Resources/AppIcon.icon/Assets'
     if not layers.is_dir():
         layers = BUNDLES_DIR / 'ai-off-day.icon/Assets'
+    composer = json.loads((layers.parent / 'icon.json').read_text(encoding='utf-8'))
+    group = composer['groups'][0]
     specs.append({
         'id': 'ai-off-day',
-        'fill_light': light_default,
-        'fill_dark': dark_default,
+        'fill_light': composer['fill-specializations'][0]['value'],
+        'fill_dark': composer['fill-specializations'][1]['value'],
         'svg_light': (layers / 'mark-light.svg').read_text(encoding='utf-8'),
         'svg_dark': (layers / 'mark-dark.svg').read_text(encoding='utf-8'),
-        'scale': 0.72, 'glass': True,
+        'scale': group['layers'][0]['position']['scale'],
+        'glass': group['layers'][0]['glass'],
+        'shadow': group['shadow']['opacity'],
     })
 
     # 9. token-flow
