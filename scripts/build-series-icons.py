@@ -182,7 +182,7 @@ def build_frank_specs(dev_root: Path) -> list[dict]:
     return specs
 
 
-# ======================== FRANKLIN SERIES (7) ========================
+# ======================== FRANKLIN SERIES (8) ========================
 
 def build_franklin_specs(dev_root: Path) -> list[dict]:
     franklin = dev_root / 'franklin'
@@ -222,6 +222,19 @@ def build_franklin_specs(dev_root: Path) -> list[dict]:
         'svg_light': wrap_svg(inner, viewbox='-11 0 55 55'),
         'svg_dark': wrap_svg(leftopen_dark, viewbox='-11 0 55 55'),
         'scale': 0.70, 'glass': True,
+    })
+
+    # AI off day keeps its editable Icon Composer layers in the app repo.
+    layers = franklin / 'ai-off-day/Resources/AppIcon.icon/Assets'
+    if not layers.is_dir():
+        layers = BUNDLES_DIR / 'ai-off-day.icon/Assets'
+    specs.append({
+        'id': 'ai-off-day',
+        'fill_light': light_default,
+        'fill_dark': dark_default,
+        'svg_light': (layers / 'mark-light.svg').read_text(encoding='utf-8'),
+        'svg_dark': (layers / 'mark-dark.svg').read_text(encoding='utf-8'),
+        'scale': 0.72, 'glass': True,
     })
 
     # 9. token-flow

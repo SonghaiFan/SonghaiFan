@@ -26,6 +26,9 @@
     "icon_repo": "leftopen",
     "icon_path": ".github/brand/series/her-os.svg"
   },
+  "ai-off-day": {
+    "name": "AI off day"
+  },
   "leftopen": {
     "name": "LeftOpen"
   },
