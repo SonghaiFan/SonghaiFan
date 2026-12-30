@@ -56,6 +56,8 @@ Experiments with AI, interaction, and everyday play.
 - <a href="https://github.com/SonghaiFan/frankie-goal"><picture data-monochrome="frankie-goal"><source media="(prefers-color-scheme: dark)" srcset="assets/apps/frankie-goal-dark-0867076e.png"><img src="assets/apps/frankie-goal-81d80b0f.png" width="20" height="20" align="absmiddle" alt="Frankie Goal" title="Frankie Goal" /></picture></a>&nbsp; **[Frankie Goal](https://github.com/SonghaiFan/frankie-goal)** — Break goals into actionable steps, plan them around available time and track progress with local storage and JSON backups.
 <!-- series-profile:frankie:end -->
 
+<a href="https://cards.songhai.site/marketing/"><img src="https://raw.githubusercontent.com/SonghaiFan/frankie-cards/main/public/media/frankie-cards.png" width="480" alt="Frankie Cards · 聊会儿么？ Pick a conversation pack for couples, friends or family."></a>
+
 ---
 
 These projects will remain free and open source forever. A star is the biggest encouragement for me to keep building.
